@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" id="themeColorMeta" content="#0f1f3a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Photo Generator — Photo Studio</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        html, body { overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+
+        :root {
+            --bg: #0f1f3a;
+            --ink: #f0ede6;
+            --ink-85: rgba(240, 237, 230, .85);
+            --ink-70: rgba(240, 237, 230, .70);
+            --ink-45: rgba(240, 237, 230, .45);
+            --ink-25: rgba(240, 237, 230, .25);
+            --ink-14: rgba(240, 237, 230, .14);
+            --ink-08: rgba(240, 237, 230, .08);
+            --paper: #1a2f4d;
+            --paper-2: #243a54;
+            --gold: #e8b85a;
+            --gold-dark: #d4933e;
+            --plum: #9b7c9e;
+            --teal: #5ed4a4;
+            --brick: #ff6b6b;
+            --shadow-card: 0 4px 12px rgba(0,0,0,.4), 0 20px 40px -16px rgba(0,0,0,.6);
+            
+            /* Theme specific overlays and colors */
+            --masthead-bg: rgba(15, 31, 58, .92);
+            --loading-bg: rgba(15, 31, 58, .94);
+            --modal-overlay: rgba(15, 31, 58, .70);
+            --reel-panel-bg: rgba(0,0,0,0.3);
+            --reel-text: var(--ink-85);
+            --reel-text-muted: var(--ink-45);
+            --view-tag-bg: rgba(15, 31, 58, .80);
+            --view-tag-text: var(--ink);
+            --sprocket-dot: var(--ink-45);
+            --error-border: rgba(255, 107, 107, .35);
+            --success-border: rgba(94, 212, 164, .35);
+            --select-svg: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23f0ede6' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+        }
+
+        :root[data-theme="light"] {
+            --bg: #fbf7f2;
+            --ink: #7d2c46;
+            --ink-85: rgba(125,44,70,.85);
+            --ink-70: rgba(125,44,70,.68);
+            --ink-45: rgba(125,44,70,.46);
+            --ink-25: rgba(125,44,70,.22);
+            --ink-14: rgba(125,44,70,.14);
+            --ink-08: rgba(125,44,70,.07);
+            --paper: #fffdf9;
+            --paper-2: #f5eee3;
+            --gold: #b8863b;
+            --gold-dark: #8f6526;
+            --plum: #8c5b76;
+            --teal: #3c6b52;
+            --brick: #a1402f;
+            --shadow-card: 0 1px 2px rgba(125,44,70,.05), 0 18px 32px -20px rgba(125,44,70,.35);
+            
+            --masthead-bg: rgba(251,247,242,.9);
+            --loading-bg: rgba(251,247,242,.92);
+            --modal-overlay: rgba(125,44,70,.35);
+            --reel-panel-bg: var(--ink);
+            --reel-text: rgba(251,247,242,.85);
+            --reel-text-muted: rgba(251,247,242,.5);
+            --view-tag-bg: rgba(125,44,70,.55);
+            --view-tag-text: var(--bg);
+            --sprocket-dot: rgba(251,247,242,.45);
+            --error-border: rgba(161,64,47,.35);
+            --success-border: rgba(60,107,82,.35);
+            --select-svg: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%237d2c46' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--ink-85);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .font-display { font-family: 'Fraunces', serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+        .eyebrow {
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: .16em;
+            font-size: .64rem;
+            color: var(--ink-45);
+        }
+
+        .card-paper {
+            background: var(--paper);
+            border: 1px solid var(--ink-14);
+            box-shadow: var(--shadow-card);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { height: 6px; width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: var(--ink-08); border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--ink-25); border-radius: 10px; }
+
+        #notification {
+            background: var(--paper);
+            border: 1px solid var(--ink-14);
+            box-shadow: var(--shadow-card);
+        }
+        #notification.is-error { color: var(--brick); border-color: var(--error-border); }
+        #notification.is-success { color: var(--teal); border-color: var(--success-border); }
+
+        .masthead { border-bottom: 1px solid var(--ink-14); background: var(--masthead-bg); backdrop-filter: blur(8px); }
+        .mark { color: var(--ink); }
+        .tagline { color: var(--ink-45); font-style: italic; }
+
+        .step-num {
+            font-family: 'Fraunces', serif;
+            font-style: italic;
+            font-weight: 600;
+            font-size: 1.5rem;
+            color: var(--gold-dark);
+            line-height: 1;
+        }
+        .step-head { border-bottom: 1px dashed var(--ink-14); }
+
+        .segmented { display: flex; background: var(--ink-08); border-radius: 999px; padding: 4px; gap: 4px; }
+        .segment { flex: 1; position: relative; }
+        .segment input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+        .segment span {
+            display: block; text-align: center; padding: .7rem .5rem; border-radius: 999px;
+            font-size: .8rem; font-weight: 600; color: var(--ink-70);
+            transition: background .15s ease, color .15s ease;
+        }
+        .segment input:checked + span { background: var(--ink); color: var(--bg); }
+        .segment input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+        .switch { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+        .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+        .switch .track {
+            width: 42px; height: 24px; border-radius: 999px; background: var(--ink-25);
+            position: relative; transition: background .15s ease; flex-shrink: 0;
+        }
+        .switch .track::after {
+            content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+            border-radius: 50%; background: var(--paper); box-shadow: 0 1px 3px rgba(0,0,0,.25);
+            transition: transform .15s ease;
+        }
+        .switch input:checked + .track { background: var(--plum); }
+        .switch input:checked + .track::after { transform: translateX(18px); }
+        .switch input:focus-visible + .track { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+        .field-label { font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-45); font-family: 'JetBrains Mono', monospace; }
+
+        select.field, textarea.field, input[type="file"].field, input[type="password"].field, input[type="text"].field {
+            width: 100%; background: var(--paper-2); border: 1px solid var(--ink-14); border-radius: 1rem;
+            padding: .85rem 1rem; color: var(--ink-85); font-size: .95rem; outline: none;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        select.field:focus, textarea.field:focus, input[type="password"].field:focus, input[type="text"].field:focus {
+            border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184,134,59,.15);
+        }
+        select.field:disabled, textarea.field:disabled { opacity: .5; }
+        select.field {
+            -webkit-appearance: none; appearance: none;
+            background-image: var(--select-svg);
+            background-position: right .75rem center; background-repeat: no-repeat; background-size: 1.25em 1.25em; padding-right: 2.5rem;
+        }
+        input[type="file"].field { padding: .6rem .75rem; cursor: pointer; }
+        input[type="file"]::file-selector-button {
+            margin-right: .85rem; padding: .5rem 1rem; border-radius: 999px; border: none;
+            background: var(--ink-14); color: var(--ink); font-weight: 600; cursor: pointer; transition: background .15s ease;
+        }
+        input[type="file"]::file-selector-button:hover { background: var(--ink-25); }
+        input[type="password"], input[type="text"] { color: var(--ink-85); }
+        ::placeholder { color: var(--ink-45); }
+
+        .stamp-btn {
+            background: var(--ink); color: var(--bg); font-weight: 700; letter-spacing: .02em;
+            border-radius: 999px; box-shadow: 0 14px 28px -10px rgba(0,0,0,.5);
+            transition: transform .15s ease, box-shadow .15s ease;
+            cursor: pointer;
+            border: none;
+        }
+        .stamp-btn:hover { transform: translateY(-2px); box-shadow: 0 18px 32px -10px rgba(0,0,0,.6); }
+        .stamp-btn:active { transform: translateY(0); }
+
+        .loader-track { width: 200px; height: 3px; background: var(--ink-14); border-radius: 999px; overflow: hidden; position: relative; }
+        .loader-fill {
+            position: absolute; top: 0; left: -40%; width: 40%; height: 100%;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            animation: loaderSlide 1.15s ease-in-out infinite;
+        }
+        @keyframes loaderSlide { 0% { left: -40%; } 100% { left: 100%; } }
+
+        .photo-frame {
+            background: var(--paper); border: 1px solid var(--ink-14); border-radius: 1.25rem;
+            padding: .6rem .6rem 0 .6rem; box-shadow: var(--shadow-card);
+        }
+        .photo-frame img { border-radius: .75rem; }
+        .photo-caption { font-family: 'JetBrains Mono', monospace; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-45); padding: .6rem .25rem; text-align: center; }
+
+        .cue-card { background: var(--paper); border: 1px solid var(--ink-14); border-radius: 1.25rem; padding: 1.1rem 1.25rem 1.1rem 1.5rem; position: relative; box-shadow: var(--shadow-card); }
+        .cue-card::before { content: ''; position: absolute; left: 0; top: 1rem; bottom: 1rem; width: 4px; border-radius: 4px; background: var(--bar, var(--gold)); }
+        .cue-card.hero { --bar: var(--gold); }
+        .cue-card.captions { --bar: var(--plum); }
+        .cue-card.hashtags { --bar: var(--teal); }
+        .cue-card h3 { font-family: 'JetBrains Mono', monospace; font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; }
+
+        .copy-btn {
+            font-family: 'JetBrains Mono', monospace; font-size: .65rem; text-transform: uppercase; letter-spacing: .06em;
+            background: var(--ink-08); color: var(--ink-70); border-radius: .6rem; padding: .4rem .7rem;
+            transition: background .15s ease, color .15s ease;
+            cursor: pointer;
+            border: none;
+        }
+        .copy-btn:hover { background: var(--ink-14); color: var(--ink); }
+
+        .script-page { background: var(--paper); border: 1px solid var(--ink-14); border-radius: 1.25rem; overflow: hidden; box-shadow: var(--shadow-card); }
+        .script-slate {
+            height: 10px;
+            background: repeating-linear-gradient(135deg, var(--ink) 0 12px, var(--paper-2) 12px 24px);
+        }
+        .script-page textarea {
+            font-family: 'JetBrains Mono', monospace; font-size: .82rem; line-height: 28px; color: var(--ink-85);
+            background-image: repeating-linear-gradient(to bottom, transparent 0 27px, var(--ink-08) 27px 28px);
+        }
+
+        .placeholder-frame { border: 1px dashed var(--ink-25); border-radius: 1.5rem; color: var(--ink-45); }
+
+        .reel-panel { background: var(--reel-panel-bg); border-radius: 1.75rem; padding: 1.5rem; border: 1px solid var(--ink-14); }
+        .reel-panel .eyebrow, .reel-panel h2 { color: var(--reel-text); }
+        .reel-panel .eyebrow { color: var(--reel-text-muted); }
+        .sprocket {
+            height: 12px; margin: 0 -0.25rem;
+            background-image: radial-gradient(circle, var(--sprocket-dot) 2.5px, transparent 3px);
+            background-size: 20px 12px; background-repeat: repeat-x; background-position: center;
+        }
+        .reel-track { display: flex; gap: .9rem; overflow-x: auto; padding: 1rem .25rem; }
+        .reel-frame {
+            flex: 0 0 auto; width: 120px; aspect-ratio: 9 / 16; border-radius: .6rem; overflow: hidden;
+            border: 1px solid var(--ink-25); position: relative; cursor: pointer; background: var(--ink-08);
+        }
+        .reel-frame img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
+        .reel-frame:hover img { transform: scale(1.06); }
+        .reel-frame .view-tag {
+            position: absolute; inset: 0; background: rgba(0,11,48,.75); display: flex; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity .2s ease;
+        }
+        .reel-frame:hover .view-tag { opacity: 1; }
+        .view-tag span {
+            font-family: 'JetBrains Mono', monospace; font-size: .58rem; text-transform: uppercase; letter-spacing: .06em;
+            color: var(--view-tag-text); background: rgba(0,0,0,.25); padding: .3rem .5rem; border-radius: .5rem;
+        }
+
+        .upload-zone {
+            background: var(--paper-2); border: 1px dashed var(--ink-25); border-radius: 1rem;
+            padding: .75rem; transition: border-color .15s ease, background .15s ease, transform .15s ease;
+        }
+        .upload-zone.is-dragover { border-color: var(--gold); background: rgba(184,134,59,.12); transform: translateY(-1px); }
+        .upload-zone .drop-hint { font-size: .72rem; color: var(--ink-45); margin-top: .5rem; }
+
+        .chip-group { display: flex; flex-wrap: wrap; gap: .55rem; }
+        .chip { position: relative; display: inline-flex; }
+        .chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+        .chip span {
+            display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+            padding: .6rem .85rem; border-radius: 999px; border: 1px solid var(--ink-14);
+            background: var(--paper-2); color: var(--ink-70); font-size: .78rem; font-weight: 700;
+            transition: background .15s ease, color .15s ease, border-color .15s ease, transform .15s ease;
+        }
+        .chip input:checked + span { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+        .chip input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+        .chip:hover span { transform: translateY(-1px); }
+
+        .mini-btn {
+            font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .06em; font-size: .68rem;
+            border-radius: 999px; padding: .65rem .85rem; background: var(--ink-08); color: var(--ink-70);
+            border: 1px solid var(--ink-14); font-weight: 700; transition: background .15s ease, color .15s ease, transform .15s ease;
+            cursor: pointer;
+        }
+        .mini-btn:hover { background: var(--ink-14); color: var(--ink); transform: translateY(-1px); }
+        .mini-btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+        .mini-btn.gold { background: rgba(184,134,59,.14); color: var(--gold-dark); border-color: rgba(184,134,59,.28); }
+
+        .variant-strip { display: flex; gap: .75rem; overflow-x: auto; padding: .25rem .25rem .7rem; }
+        .variant-card {
+            flex: 0 0 76px; border-radius: .85rem; padding: .25rem; border: 2px solid transparent;
+            background: var(--paper-2); cursor: pointer; transition: border-color .15s ease, transform .15s ease;
+        }
+        .variant-card:hover { transform: translateY(-2px); }
+        .variant-card.is-selected { border-color: var(--gold); }
+        .variant-card img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: .6rem; display: block; }
+        .variant-card span { display: block; text-align: center; margin-top: .35rem; font-size: .62rem; color: var(--ink-45); font-family: 'JetBrains Mono', monospace; text-transform: uppercase; }
+
+        .step-tracker { width: min(320px, calc(100% - 2rem)); display: grid; gap: .45rem; }
+        .step-track-item { display: flex; align-items: center; gap: .55rem; font-size: .76rem; color: var(--ink-45); }
+        .step-dot { width: .6rem; height: .6rem; border-radius: 999px; background: var(--ink-14); flex: 0 0 auto; }
+        .step-track-item.is-active { color: var(--ink); font-weight: 700; }
+        .step-track-item.is-active .step-dot { background: var(--gold); box-shadow: 0 0 0 4px rgba(184,134,59,.14); }
+        .step-track-item.is-done { color: var(--teal); }
+        .step-track-item.is-done .step-dot { background: var(--teal); }
+
+        .quick-refine-wrap { background: var(--paper-2); border: 1px solid var(--ink-14); border-radius: 1.1rem; padding: .75rem; }
+        .quick-refine-wrap input { width: 100%; background: transparent; outline: none; font-size: .9rem; }
+
+        .reel-frame.is-pinned { border-color: rgba(184,134,59,.85); box-shadow: 0 0 0 3px rgba(184,134,59,.18); }
+        .reel-pin, .reel-title {
+            position: absolute; z-index: 2; background: rgba(0,0,0,.42); color: var(--bg);
+            backdrop-filter: blur(4px); font-family: 'JetBrains Mono', monospace;
+        }
+        .reel-pin { top: .35rem; right: .35rem; width: 1.55rem; height: 1.55rem; border-radius: 999px; display: grid; place-items: center; font-size: .78rem; cursor: pointer; border: none; }
+        .reel-title { left: .35rem; right: .35rem; bottom: .35rem; border-radius: .45rem; padding: .25rem .35rem; font-size: .55rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .modal-overlay { background: var(--modal-overlay); backdrop-filter: blur(6px); }
+        .modal-card { background: var(--paper); border: 1px solid var(--ink-14); box-shadow: 0 30px 60px -20px rgba(0,0,0,.65); }
+        .icon-btn { color: var(--ink-45); transition: color .15s ease, background .15s ease; cursor: pointer; border: none; background: transparent; }
+        .icon-btn:hover { color: var(--ink); background: var(--ink-08); }
+
+        /* ============ Front Page ============ */
+        #frontPage { min-height: 100dvh; background: var(--bg); }
+        #frontPage .fp-wrap {
+            max-width: 1200px; margin: 0 auto; padding: 3.5rem 1.5rem 3rem;
+            display: grid; grid-template-columns: 1.05fr .95fr; gap: 3rem; align-items: center;
+            min-height: 100dvh;
+        }
+        #frontPage .fp-eyebrow {
+            font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .16em;
+            font-size: .68rem; color: var(--ink-45); display: inline-block; margin-bottom: .8rem;
+        }
+        #frontPage h1 {
+            font-family: 'Fraunces', serif; font-weight: 600; color: var(--ink);
+            font-size: clamp(2.1rem, 4.4vw, 3.6rem); line-height: 1.08; letter-spacing: -.01em;
+        }
+        #frontPage h1 em { font-style: italic; color: var(--gold-dark); }
+        #frontPage .fp-underline { width: 190px; height: 16px; margin: .6rem 0 1rem; color: var(--gold); }
+        #frontPage .fp-lead { font-size: 1.02rem; color: var(--ink-70); max-width: 46ch; line-height: 1.65; margin-bottom: 1.6rem; }
+        #frontPage .fp-actions { display: flex; flex-wrap: wrap; gap: .9rem; margin-bottom: 2rem; }
+        #frontPage .fp-btn-primary {
+            background: var(--ink); color: var(--bg); font-weight: 700; letter-spacing: .02em;
+            border-radius: 999px; padding: .95rem 1.7rem; box-shadow: 0 14px 28px -10px rgba(0,0,0,.5);
+            transition: transform .15s ease, box-shadow .15s ease; border: none; cursor: pointer; font-size: .95rem;
+        }
+        #frontPage .fp-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 18px 32px -10px rgba(0,0,0,.6); }
+        #frontPage .fp-btn-ghost {
+            display: inline-flex; align-items: center; gap: .4rem; padding: .95rem 1.4rem; border-radius: 999px;
+            border: 1px solid var(--ink-14); color: var(--ink-85); font-weight: 600; font-size: .95rem;
+            background: transparent; transition: background .15s ease, border-color .15s ease;
+        }
+        #frontPage .fp-btn-ghost:hover { background: var(--ink-08); border-color: var(--ink-25); }
+        #frontPage .fp-stats { display: flex; flex-wrap: wrap; gap: 1.8rem; }
+        #frontPage .fp-stat b { font-family: 'Fraunces', serif; font-size: 1.5rem; color: var(--ink); display: block; line-height: 1.1; }
+        #frontPage .fp-stat span { font-size: .78rem; color: var(--ink-45); }
+        #frontPage .fp-stat .online-dot {
+            display: inline-block; width: 8px; height: 8px; margin-left: .45rem; margin-bottom: 1px;
+            background: #2ecc71; border-radius: 50%; vertical-align: middle;
+            animation: onlineBeep 1.6s ease-in-out infinite;
+        }
+        @keyframes onlineBeep {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(46,204,113,.55); }
+            50% { opacity: .3; box-shadow: 0 0 0 5px rgba(46,204,113,0); }
+        }
+        #frontPage .fp-visual { position: relative; display: flex; justify-content: center; align-items: center; }
+        #frontPage .fp-blob {
+            position: absolute; width: 420px; height: 420px; border-radius: 50%;
+            background: radial-gradient(circle, var(--gold) 0%, transparent 70%); opacity: .16;
+            filter: blur(10px); z-index: -1;
+        }
+        @media (max-width: 900px) {
+            #frontPage .fp-wrap { grid-template-columns: 1fr; padding-top: 3.2rem; min-height: unset; }
+            #frontPage .fp-visual { order: -1; }
+        }
+        .hidden-app { display: none !important; }
+
+        /* ============ Site Nav (top bar) ============ */
+        .site-nav {
+            position: sticky; top: 0; z-index: 60; background: var(--masthead-bg);
+            backdrop-filter: blur(8px); border-bottom: 1px solid var(--ink-14);
+        }
+        .site-nav .sn-wrap {
+            max-width: 1200px; margin: 0 auto; padding: .9rem 1.5rem;
+            display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+        }
+        .site-nav .sn-brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; }
+        .site-nav .sn-blossom { color: var(--brick); flex-shrink: 0; }
+        .site-nav .sn-brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+        .site-nav .sn-brand-text b { font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.15rem; color: #000; }
+        .site-nav .sn-brand-text small {
+            font-family: 'JetBrains Mono', monospace; font-size: .58rem; letter-spacing: .12em;
+            text-transform: uppercase; color: var(--ink-45);
+        }
+        .site-nav .sn-links { display: flex; align-items: center; gap: 1.9rem; flex-wrap: wrap; }
+        .site-nav .sn-links a {
+            font-size: .92rem; font-weight: 600; color: #000; text-decoration: none;
+            padding-bottom: .35rem; border-bottom: 2px solid transparent; transition: color .15s ease, border-color .15s ease;
+        }
+        .site-nav .sn-links a:hover { color: #000; }
+        .site-nav .sn-links a.active { color: #000; border-bottom-color: var(--gold-dark); }
+        .site-nav .sn-toggle {
+            width: 2.4rem; height: 2.4rem; border-radius: 999px; display: grid; place-items: center;
+            background: var(--ink-08); color: var(--ink-70); border: none; cursor: pointer;
+            transition: background .15s ease, color .15s ease; flex-shrink: 0;
+        }
+        .site-nav .sn-toggle:hover { background: var(--ink-14); color: var(--ink); }
+        @media (max-width: 780px) {
+            .site-nav .sn-links { display: none; }
+        }
+    </style>
+
+    <script>
+        const savedTheme = localStorage.getItem('creativeAdGen.theme');
+        if (savedTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+            document.documentElement.setAttribute('data-theme', 'light');
+        }
+    </script>
+</head>
+<body class="min-h-[100dvh] antialiased w-full overflow-x-hidden selection:bg-[color:var(--gold)] selection:text-white">
+
+    <!-- ============ Site Nav ============ -->
+    <nav class="site-nav" aria-label="Primary">
+        <div class="sn-wrap">
+            <a href="#frontPage" class="sn-brand">
+                <svg class="sn-blossom" width="26" height="26" viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
+                    <g transform="translate(20,20)">
+                        <g transform="rotate(0)"><ellipse cx="0" cy="-11" rx="6.4" ry="10.5"></ellipse></g>
+                        <g transform="rotate(72)"><ellipse cx="0" cy="-11" rx="6.4" ry="10.5"></ellipse></g>
+                        <g transform="rotate(144)"><ellipse cx="0" cy="-11" rx="6.4" ry="10.5"></ellipse></g>
+                        <g transform="rotate(216)"><ellipse cx="0" cy="-11" rx="6.4" ry="10.5"></ellipse></g>
+                        <g transform="rotate(288)"><ellipse cx="0" cy="-11" rx="6.4" ry="10.5"></ellipse></g>
+                    </g>
+                </svg>
+                <span class="sn-brand-text"><b>Meimei Digital AI</b><small>Learn. Create. Automate.</small></span>
+            </a>
+            <div class="sn-links">
+                <a href="#frontPage" class="active">Home</a>
+                <a href="#mainContent">Generator</a>
+                <a href="#mainContent">About</a>
+            </div>
+            <button id="navThemeToggle" class="sn-toggle" type="button" aria-label="Toggle dark/light mode">
+                <svg id="navIconSun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                <svg id="navIconMoon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ============ Front Page ============ -->
+    <section id="frontPage">
+        <div class="fp-blob" style="top:10%; left:8%;"></div>
+        <div class="fp-wrap">
+            <div class="fp-copy">
+                <span class="fp-eyebrow">AI Photo Generator · Photo Studio</span>
+                <h1>Every <em>product photo, script, and caption</em> in one shoot.</h1>
+                <svg class="fp-underline" viewBox="0 0 190 20" fill="none" aria-hidden="true">
+                    <path d="M2 14C30 4 55 20 84 10C110 2 132 16 158 9C168 6.5 176 8 187 6" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"></path>
+                </svg>
+                <p class="fp-lead">Turn a single product image into a full campaign — studio-grade photos, hooks, captions, hashtags, and a ready-to-shoot video script, generated by Meimei Digital AI.</p>
+                <div class="fp-actions">
+                    <button id="enterAppBtn" class="fp-btn-primary" type="button">Join our Community</button>
+                    <a href="https://www.facebook.com/meimeidigitalAI" id="learnMoreBtn" class="fp-btn-ghost" target="_blank" rel="noopener noreferrer">Visit page</a>
+                </div>
+                <div class="fp-stats">
+                    <div class="fp-stat"><b>300+</b><span>Configurations</span></div>
+                    <div class="fp-stat"><b>1-2</b><span>Minute process</span></div>
+                    <div class="fp-stat"><b><span id="usersOnlineNum">842</span><span class="online-dot" aria-hidden="true"></span></b><span>Users online</span></div>
+                </div>
+            </div>
+
+            <div class="fp-visual">
+                <img src="image0fdsfsfsf_2.jpg" alt="" class="w-full max-w-[300px] md:max-w-[360px] block">
+            </div>
+        </div>
+    </section>
+
+    <div id="notification" class="hidden fixed top-4 right-4 left-4 sm:left-auto p-4 rounded-xl z-[100] transition-opacity duration-300 font-medium text-center sm:text-left"></div>
+
+    <div id="historyDetailModal" class="fixed inset-0 z-[250] flex items-center justify-center modal-overlay hidden p-4 sm:p-6">
+        <div class="modal-card rounded-3xl p-6 w-full max-w-4xl max-h-[95dvh] flex flex-col relative">
+            <button id="closeHistoryDetailBtn" class="absolute top-4 right-4 p-2 icon-btn rounded-full transition z-10">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <div class="mb-4 pr-10 shrink-0">
+                <p class="eyebrow mb-1">From the reel</p>
+                <h2 class="text-xl sm:text-2xl font-display font-semibold" style="color:var(--ink)">Campaign assets</h2>
+            </div>
+
+            <div class="overflow-y-auto custom-scrollbar flex-1 pr-2 pb-2">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="flex flex-col items-center">
+                        <div class="photo-frame w-full">
+                            <img id="historyModalImage" class="w-full object-contain" alt="History Image">
+                            <p id="historyModalCaption" class="photo-caption"></p>
+                        </div>
+                        <button id="historyModalDownloadBtn" class="stamp-btn w-full mt-4 py-3 text-sm">Download image</button>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3 w-full">
+                            <button id="historyModalStarBtn" class="mini-btn gold" type="button">Star / pin</button>
+                            <button id="historyModalRenameBtn" class="mini-btn" type="button">Rename</button>
+                            <button id="historyModalExportBtn" class="mini-btn" type="button">Export take</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col space-y-4">
+                        <div id="historyModalTextContent" class="space-y-4">
+                            <div class="cue-card hero">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h3 style="color:var(--gold-dark)">Hooks</h3>
+                                    <button class="copy-btn" data-target="historyModalHero">Copy</button>
+                                </div>
+                                <ul id="historyModalHero" class="text-sm list-disc pl-5 space-y-1" style="color:var(--ink-85)"></ul>
+                            </div>
+
+                            <div class="cue-card hero">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h3 style="color:var(--gold-dark)">Call to Action</h3>
+                                    <button class="copy-btn" data-target="historyModalCtas">Copy</button>
+                                </div>
+                                <ul id="historyModalCtas" class="text-sm list-disc pl-5 space-y-1" style="color:var(--ink-85)"></ul>
+                            </div>
+
+                            <div class="cue-card captions">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h3 style="color:var(--plum)">Captions</h3>
+                                    <button class="copy-btn" data-target="historyModalCaptions">Copy</button>
+                                </div>
+                                <ul id="historyModalCaptions" class="text-sm list-decimal pl-5 space-y-2" style="color:var(--ink-85)"></ul>
+                            </div>
+
+                            <div class="cue-card hashtags">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h3 style="color:var(--teal)">Post Hashtags</h3>
+                                    <button class="copy-btn" data-target="historyModalHashtags">Copy</button>
+                                </div>
+                                <p id="historyModalHashtags" class="text-sm font-medium tracking-wide leading-relaxed" style="color:var(--teal)"></p>
+                            </div>
+                        </div>
+
+                        <div id="historyModalNoText" class="hidden flex-1 flex items-center justify-center italic text-sm p-8 placeholder-frame">
+                            No copy came through on this take. Try generating again.
+                        </div>
+                    </div>
+                </div>
+
+                <div id="historyModalPromptSection" class="script-page mt-4">
+                    <div class="script-slate"></div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="eyebrow" style="color:var(--teal)">Script — Veo & Gemini Omni</h3>
+                            <button class="copy-btn" data-target="historyModalPrompt">Copy script</button>
+                        </div>
+                        <textarea id="historyModalPrompt" readonly class="w-full bg-transparent outline-none resize-none custom-scrollbar h-40" rows="8"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="authGate" class="min-h-[100dvh] w-full flex items-center justify-center p-6" style="background:var(--bg)">
+        <div class="card-paper rounded-[2rem] p-8 sm:p-10 w-full max-w-md flex flex-col items-center gap-6 text-center">
+            <svg class="w-9 h-9 mark" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-display font-semibold" style="color:var(--ink)">Sign in to generate</h1>
+                <p class="text-sm mt-2" style="color:var(--ink-70)">Sign in with Google to save your history and connect your own free Gemini API key. Nothing is generated until you're signed in.</p>
+            </div>
+            <button id="googleSignInBtn" type="button" class="stamp-btn w-full flex items-center justify-center gap-3 py-3">
+                <svg class="w-5 h-5" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+                    <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+                    <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+                    <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+                </svg>
+                <span>Sign in with Google</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="mainContent" class="hidden">
+        <header class="w-full masthead flex flex-col">
+            <div class="p-3 sm:p-4 flex justify-between items-center max-w-7xl mx-auto w-full">
+                <div class="flex items-center gap-3 min-w-0">
+                    <svg class="w-6 h-6 sm:w-7 sm:h-7 mark shrink-0" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                    <div class="min-w-0">
+                        <h1 class="text-lg sm:text-xl md:text-2xl font-display font-semibold tracking-tight truncate mark leading-tight">AI Photo Generator by Meimei Digital AI</h1>
+                        <p class="tagline text-[11px] sm:text-xs hidden sm:block leading-tight">Product-to-campaign, one shoot at a time</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4 shrink-0 text-right">
+                    <div class="eyebrow hidden sm:block border-l border-[var(--ink-14)] pl-4 border-none">Photo Studio<br>V1.2</div>
+                    <div id="accountChip" class="hidden flex items-center gap-2">
+                        <img id="accountAvatar" src="" alt="" class="w-7 h-7 rounded-full shrink-0" style="background:var(--ink-14)">
+                        <span id="accountName" class="text-xs font-medium hidden md:block max-w-[120px] truncate" style="color:var(--ink-70)"></span>
+                        <button id="changeApiKeyBtn" type="button" class="mini-btn" title="Change your Gemini API key">Key</button>
+                        <button id="signOutBtn" type="button" class="mini-btn" title="Sign out">Sign out</button>
+                    </div>
+                    <button id="themeToggle" class="p-2 icon-btn rounded-full transition bg-[var(--ink-08)] hover:bg-[var(--ink-14)]" aria-label="Toggle dark/light mode">
+                        <svg id="iconSun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        <svg id="iconMoon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="pt-6 sm:pt-8 pb-[calc(3rem+env(safe-area-inset-bottom))] px-[max(env(safe-area-inset-left),1rem)] pr-[max(env(safe-area-inset-right),1rem)] max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+
+            <section class="card-paper p-5 sm:p-7 rounded-[2rem] space-y-7">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-display font-semibold" style="color:var(--ink)">Input Configuration</h2>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex items-baseline gap-3 pb-2 step-head">
+                        <span class="step-num">01</span>
+                        <div>
+                            <p class="text-sm font-semibold" style="color:var(--ink)">Assets</p>
+                            <p class="text-xs" style="color:var(--ink-45)">What's in frame</p>
+                        </div>
+                    </div>
+
+                    <div class="segmented">
+                        <label class="segment">
+                            <input type="radio" name="mode" value="model" checked>
+                            <span>Avatar + Product</span>
+                        </label>
+                        <label class="segment">
+                            <input type="radio" name="mode" value="product">
+                            <span>Product only</span>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div id="modelUploadContainer" class="transition-all duration-300 self-start">
+                            <label class="field-label block mb-2">Avatar image</label>
+                            <div id="modelDropZone" class="upload-zone" role="button" tabindex="0" aria-label="Upload model image">
+                                <input type="file" id="modelUpload" accept="image/*" class="field text-sm">
+                                <p class="drop-hint">Click anywhere here to browse, or drag a model image here.</p>
+                            </div>
+                            <div id="modelPreview" class="flex flex-wrap gap-2 mt-3"></div>
+                        </div>
+                        <div class="self-start">
+                            <div class="flex justify-between items-end mb-2">
+                                <label class="field-label block">Product images</label>
+                                <div class="flex items-center gap-3">
+                                    <button type="button" id="clearProductsBtn" class="hidden text-[10px] sm:text-xs transition py-1 px-2 font-mono uppercase" style="color:var(--brick)">Clear all</button>
+                                </div>
+                            </div>
+                            <div id="productDropZone" class="upload-zone">
+                                <input type="file" id="productUpload" accept="image/*" multiple title="Select multiple images" class="field text-sm">
+                                <p class="drop-hint">Click to browse, or drag product photos here.</p>
+                            </div>
+                            <div id="productPreviews" class="flex flex-wrap gap-2 mt-3"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex items-baseline gap-3 pb-2 step-head">
+                        <span class="step-num">02</span>
+                        <div>
+                            <p class="text-sm font-semibold" style="color:var(--ink)">Direction</p>
+                            <p class="text-xs" style="color:var(--ink-45)">How it's shot, and where</p>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="field-label block mb-2">Camera angle</label>
+                        <select id="angleSelect" class="field"></select>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between items-end mb-2">
+                            <label class="field-label block">Background Setting</label>
+                        </div>
+                        <div class="segmented mb-3">
+                            <label class="segment">
+                                <input type="radio" name="bgMode" value="preset" checked>
+                                <span>Curated Preset</span>
+                            </label>
+                            <label class="segment">
+                                <input type="radio" name="bgMode" value="upload">
+                                <span>Upload Background</span>
+                            </label>
+                        </div>
+
+                        <!-- Panel for Preset -->
+                        <div id="bgPresetContainer">
+                            <select id="bgSelect" class="field"></select>
+                        </div>
+
+                        <!-- Panel for Upload -->
+                        <div id="bgUploadContainer" class="hidden self-start">
+                            <div id="bgDropZone" class="upload-zone" role="button" tabindex="0" aria-label="Upload background image">
+                                <input type="file" id="bgUpload" accept="image/*" class="field text-sm">
+                                <p class="drop-hint">Click or drag a background image here to use as the environment.</p>
+                            </div>
+                            <div id="bgPreview" class="flex flex-wrap gap-2 mt-3"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="field-label block mb-2">Custom details</label>
+                        <textarea id="customPrompt" rows="3" class="field" placeholder="Describe specific poses, lighting, or interactions..."></textarea>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex items-baseline gap-3 pb-2 step-head">
+                        <span class="step-num">03</span>
+                        <div>
+                            <p class="text-sm font-semibold" style="color:var(--ink)">Generation controls</p>
+                            <p class="text-xs" style="color:var(--ink-45)">Format, batch, product language, and guardrails</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="field-label block mb-2">Aspect Ratio</label>
+                            <select id="aspectPreset" class="field">
+                                <option value="reels">Standard - 9:16</option>
+                                <option value="thumbnail">Landscape - 16:9</option>
+                                <option value="feed">Square - 1:1</option>
+                                <option value="showcase">Showcase - 4:3</option>
+                                <option value="carousel">Carousel - 3:4</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label block mb-2">Output Quantity</label>
+                            <select id="variantCount" class="field">
+                                <option value="1">1 Image</option>
+                                <option value="2">2 Images</option>
+                                <option value="3">3 Images</option>
+                                <option value="4">4 Images</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label block mb-2">Video duration</label>
+                            <select id="videoDuration" class="field">
+                                <option value="10">10 seconds</option>
+                                <option value="20">20 seconds</option>
+                                <option value="30">30 seconds</option>
+                                <option value="40">40 seconds</option>
+                                <option value="50">50 seconds</option>
+                                <option value="60">60 seconds</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label block mb-2">Product Category</label>
+                            <select id="categoryPreset" class="field">
+                                <option value="general" selected>General</option>
+                                <option value="skincare">Skincare</option>
+                                <option value="food">Food</option>
+                                <option value="fashion">Fashion</option>
+                                <option value="tech">Tech</option>
+                                <option value="beauty">Beauty & Makeup</option>
+                                <option value="wellness">Wellness & Health</option>
+                                <option value="home">Home & Living</option>
+                                <option value="sports">Sports & Fitness</option>
+                                <option value="accessories">Accessories</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="field-label block mb-2">Negative prompt</label>
+                        <textarea id="negativePrompt" rows="2" class="field" placeholder="avoid: text, logos, extra hands, watermark, distorted product">text, logos, extra hands, watermark, distorted product, blurry, low quality</textarea>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex items-baseline gap-3 pb-2 step-head">
+                        <span class="step-num">04</span>
+                        <div>
+                            <p class="text-sm font-semibold" style="color:var(--ink)">Voice</p>
+                            <p class="text-xs" style="color:var(--ink-45)">What it sounds like, if anything</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl p-3 sm:p-4" style="background:var(--paper-2); border:1px solid var(--ink-14)">
+                        <label class="switch">
+                            <input type="checkbox" id="includeDialogue">
+                            <span class="track"></span>
+                            <span class="text-sm font-medium ml-3" style="color:var(--ink-85)">Voiceover</span>
+                        </label>
+                        <select id="dialogueLanguage" class="field w-full sm:w-auto text-sm script-option opacity-50 pointer-events-none transition-opacity" disabled>
+                            <option value="Taglish">Taglish</option>
+                            <option value="Tagalog">Tagalog</option>
+                            <option value="English">English</option>
+                            <option value="Bisaya">Bisaya</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 script-option opacity-50 pointer-events-none transition-opacity" id="extraDialogueOptions">
+                        <div>
+                            <label class="field-label block mb-2">Scripting style</label>
+                            <select id="dialogueStyle" class="field" disabled>
+                                <option value="Professional UGC">Professional UGC</option>
+                                <option value="Commercial Ad">Commercial Ad</option>
+                                <option value="Premium / Luxury Ad">Premium / Luxury Ad</option>
+                                <option value="Comedy">Comedy</option>
+                                <option value="Story and Testimonial">Story and Testimonial</option>
+                                <option value="Fast Promotion">Fast Promotion</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label block mb-2">Scripting tone</label>
+                            <select id="dialogueTone" class="field" disabled>
+                                <option value="Warm & Energetic">Warm & Energetic</option>
+                                <option value="Professional">Professional</option>
+                                <option value="Funny & Comedic">Funny & Comedic</option>
+                                <option value="Premium advertisement">Premium advertisement</option>
+                                <option value="Worried & Sad">Worried & Sad</option>
+                                <option value="Angry & Energetic">Angry & Energetic</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="generateBtn" class="stamp-btn w-full py-4 sm:py-5 text-base sm:text-lg">
+                    Generate Photo
+                </button>
+            </section>
+
+            <section class="card-paper p-5 sm:p-7 rounded-[2rem] min-h-[400px] sm:min-h-[500px] flex flex-col items-center justify-center relative overflow-hidden">
+                <div class="w-full mb-2 self-start">
+                    <h2 class="text-xl sm:text-2xl font-display font-semibold" style="color:var(--ink)">Output list</h2>
+                </div>
+
+                <div id="loadingOverlay" class="hidden flex flex-col items-center gap-4 w-full h-full justify-center absolute inset-0 z-10 rounded-[2rem]" style="background:var(--loading-bg); backdrop-filter: blur(4px);">
+                    <div class="loader-track"><div class="loader-fill"></div></div>
+                    <p id="loadingText" class="font-medium text-center px-4 text-sm sm:text-base" style="color:var(--ink-70)">Developing the shot...</p>
+                    <div id="stepTracker" class="step-tracker">
+                        <div class="step-track-item" data-step="prepare"><span class="step-dot"></span><span>Prepare inputs</span></div>
+                        <div class="step-track-item" data-step="image"><span class="step-dot"></span><span>Generate image variants</span></div>
+                        <div class="step-track-item" data-step="copy"><span class="step-dot"></span><span>Write campaign copy</span></div>
+                        <div class="step-track-item" data-step="save"><span class="step-dot"></span><span>Save to reel</span></div>
+                    </div>
+                </div>
+
+                <div class="photo-frame w-full max-w-sm sm:max-w-md mb-4 hidden" id="photoFrameWrap">
+                    <img id="resultImage" class="w-full h-auto object-cover" alt="Generated Output">
+                    <p id="resultCaption" class="photo-caption"></p>
+                </div>
+
+                <div id="variantStrip" class="variant-strip custom-scrollbar hidden w-full max-w-md mb-4"></div>
+
+                <button id="downloadBtn" class="stamp-btn hidden mb-4 w-full max-w-sm sm:max-w-md py-4 text-base">
+                    Download image
+                </button>
+
+                <div id="resultControls" class="hidden w-full max-w-md space-y-3 mb-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button id="regenImageBtn" class="mini-btn" type="button">Regenerate image only</button>
+                        <button id="regenCopyBtn" class="mini-btn" type="button">Regenerate copy only</button>
+                    </div>
+                    <div class="quick-refine-wrap flex flex-col sm:flex-row gap-2">
+                        <input id="quickRefineInput" type="text" placeholder="Quick refine: make the lighting warmer...">
+                        <button id="quickRefineBtn" class="mini-btn primary shrink-0" type="button">Refine</button>
+                    </div>
+                </div>
+
+                <div id="marketingCopySection" class="hidden w-full space-y-4">
+                    <div class="cue-card hero">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 style="color:var(--gold-dark)">Hooks</h3>
+                            <button class="copy-btn" data-target="heroTextsList">Copy</button>
+                        </div>
+                        <ul id="heroTextsList" class="text-sm list-disc pl-5 space-y-2" style="color:var(--ink-85)"></ul>
+                    </div>
+
+                    <div class="cue-card hero">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 style="color:var(--gold-dark)">Call to Action</h3>
+                            <button class="copy-btn" data-target="ctaButtonsList">Copy</button>
+                        </div>
+                        <ul id="ctaButtonsList" class="text-sm list-disc pl-5 space-y-2" style="color:var(--ink-85)"></ul>
+                    </div>
+
+                    <div class="cue-card captions">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 style="color:var(--plum)">Post Description</h3>
+                            <button class="copy-btn" data-target="seoCaptionsList">Copy</button>
+                        </div>
+                        <ul id="seoCaptionsList" class="text-sm list-decimal pl-5 space-y-4" style="color:var(--ink-85)"></ul>
+                    </div>
+
+                    <div class="cue-card hashtags">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 style="color:var(--teal)">Post Hashtags</h3>
+                            <button class="copy-btn" data-target="hashtagsText">Copy</button>
+                        </div>
+                        <p id="hashtagsText" class="text-sm font-medium tracking-wide leading-relaxed" style="color:var(--teal)"></p>
+                    </div>
+                </div>
+
+                <div id="videoPromptSection" class="script-page hidden w-full mt-4">
+                    <div class="script-slate"></div>
+                    <div class="p-4">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-2">
+                            <h3 class="eyebrow" style="color:var(--teal)">Script — Veo & Gemini Omni</h3>
+                            <button class="copy-btn w-full sm:w-auto text-center" data-target="videoPromptOutput">Copy script</button>
+                        </div>
+                        <textarea id="videoPromptOutput" readonly class="w-full bg-transparent outline-none resize-none custom-scrollbar h-48 sm:h-64"></textarea>
+                    </div>
+                </div>
+
+                <div id="placeholderText" class="placeholder-frame text-center max-w-sm px-6 py-10">
+                    <svg class="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-4 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <p class="text-sm sm:text-base">No contents yet, goodluck in generating!</p>
+                </div>
+            </section>
+
+            <section id="historySection" class="col-span-1 lg:col-span-2 reel-panel hidden">
+                <div class="sprocket"></div>
+                <div class="px-1 pt-1">
+                    <p class="eyebrow mb-1">The reel</p>
+                    <h2 class="text-lg sm:text-xl font-display font-semibold">This session's dailies</h2>
+                </div>
+                <div id="historyGrid" class="reel-track custom-scrollbar">
+                </div>
+                <div class="sprocket"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <div id="apiKeyModal" class="fixed inset-0 z-[400] flex items-center justify-center modal-overlay hidden p-4 sm:p-6">
+        <div class="modal-card rounded-2xl p-6 w-full max-w-md flex flex-col gap-4">
+            <div class="flex items-start justify-between gap-3">
+                <h3 class="text-lg font-semibold" style="color:var(--ink)">Connect your Gemini API key</h3>
+                <button id="apiKeyModalClose" type="button" class="icon-btn p-1 rounded-full shrink-0" aria-label="Close">✕</button>
+            </div>
+            <p id="apiKeyModalNote" class="text-sm" style="color:var(--ink-70)">Connect your own free Gemini API key to start generating. Your key is stored securely under your account and is never shared.</p>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold underline" style="color:var(--gold-dark)">Get a free key from Google AI Studio →</a>
+            <input type="password" id="apiKeyModalInput" class="field font-mono text-sm" placeholder="AIza...">
+            <p id="apiKeyModalError" class="text-xs hidden" style="color:var(--brick)"></p>
+            <div class="flex justify-end gap-2 mt-1">
+                <button id="apiKeyModalSave" class="mini-btn primary" type="button">Save key</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Added to ensure iframe sandbox compatibility instead of native window.prompt -->
+    <div id="customPromptModal" class="fixed inset-0 z-[300] flex items-center justify-center modal-overlay hidden p-4 sm:p-6">
+        <div class="modal-card rounded-2xl p-6 w-full max-w-sm flex flex-col gap-4">
+            <h3 class="text-lg font-semibold" style="color:var(--ink)">Rename take</h3>
+            <input type="text" id="customPromptInput" class="field" />
+            <div class="flex justify-end gap-2 mt-2">
+                <button id="customPromptCancel" class="mini-btn">Cancel</button>
+                <button id="customPromptConfirm" class="mini-btn primary">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        // --- Firebase (real project config — replace with your own) ---
+        // Get these values from Firebase Console > Project settings > General > Your apps > Web app.
+        // These are public identifiers, safe to ship in client code (they are NOT secrets).
+        const firebaseConfig = {
+            apiKey: "YOUR_FIREBASE_WEB_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        const firebaseApp = initializeApp(firebaseConfig);
+        const auth = getAuth(firebaseApp);
+        const googleProvider = new GoogleAuthProvider();
+
+        let currentUser = null;
+        let userHasGeminiKey = false;
+
+        async function getIdToken(forceRefresh = false) {
+            if (!auth.currentUser) throw new Error('Please sign in with Google first.');
+            return auth.currentUser.getIdToken(forceRefresh);
+        }
+
+        async function fetchKeyStatus() {
+            const idToken = await getIdToken();
+            const res = await fetch('/api/key', { headers: { Authorization: `Bearer ${idToken}` } });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'Could not check API key status.');
+            return !!data.hasKey;
+        }
+
+        async function saveGeminiApiKey(rawKey) {
+            const idToken = await getIdToken();
+            const res = await fetch('/api/key', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+                body: JSON.stringify({ apiKey: rawKey })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'Could not save that key.');
+            return data;
+        }
+
+        async function callGeminiProxy(model, payload) {
+            const idToken = await getIdToken();
+            return fetchWithBackoff('/api/gemini-proxy', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+                body: JSON.stringify({ model, payload })
+            });
+        }
+
+        function setAuthGate(isSignedIn) {
+            const gate = document.getElementById('authGate');
+            const app = document.getElementById('mainContent');
+            if (gate) gate.classList.toggle('hidden', isSignedIn);
+            if (app) app.classList.toggle('hidden', !isSignedIn);
+        }
+
+        function updateAccountChip(user) {
+            const chip = document.getElementById('accountChip');
+            const nameEl = document.getElementById('accountName');
+            const avatarEl = document.getElementById('accountAvatar');
+            if (!chip) return;
+            if (user) {
+                chip.classList.remove('hidden');
+                if (nameEl) nameEl.textContent = user.displayName || user.email || 'Signed in';
+                if (avatarEl && user.photoURL) avatarEl.src = user.photoURL;
+            } else {
+                chip.classList.add('hidden');
+            }
+        }
+
+        function openApiKeyModal(message) {
+            const modal = document.getElementById('apiKeyModal');
+            const note = document.getElementById('apiKeyModalNote');
+            if (note) note.textContent = message || 'Connect your own free Gemini API key to start generating. Your key is stored securely under your account and is never shared.';
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeApiKeyModal() {
+            const modal = document.getElementById('apiKeyModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            setAuthGate(!!user);
+            updateAccountChip(user);
+            if (!user) {
+                userHasGeminiKey = false;
+                return;
+            }
+            try {
+                userHasGeminiKey = await fetchKeyStatus();
+                if (!userHasGeminiKey) openApiKeyModal();
+            } catch (err) {
+                console.warn(err);
+            }
+        });
+
+        document.getElementById('googleSignInBtn')?.addEventListener('click', async () => {
+            try {
+                await signInWithPopup(auth, googleProvider);
+            } catch (err) {
+                showMessage(err.message || 'Sign-in failed. Please try again.', 'error');
+            }
+        });
+
+        document.getElementById('signOutBtn')?.addEventListener('click', () => signOut(auth));
+
+        document.getElementById('changeApiKeyBtn')?.addEventListener('click', () => {
+            openApiKeyModal('Update the Gemini API key connected to your account.');
+        });
+
+        document.getElementById('apiKeyModalClose')?.addEventListener('click', () => {
+            // Only allow closing without saving if a key is already on file.
+            if (userHasGeminiKey) closeApiKeyModal();
+        });
+
+        document.getElementById('apiKeyModalSave')?.addEventListener('click', async () => {
+            const input = document.getElementById('apiKeyModalInput');
+            const errorEl = document.getElementById('apiKeyModalError');
+            const btn = document.getElementById('apiKeyModalSave');
+            const raw = (input?.value || '').trim();
+            if (errorEl) errorEl.classList.add('hidden');
+            if (!raw) {
+                if (errorEl) { errorEl.textContent = 'Paste your Gemini API key first.'; errorEl.classList.remove('hidden'); }
+                return;
+            }
+            btn.disabled = true;
+            btn.textContent = 'Checking key...';
+            try {
+                await saveGeminiApiKey(raw);
+                userHasGeminiKey = true;
+                if (input) input.value = '';
+                closeApiKeyModal();
+                showMessage('Gemini API key connected. You\u2019re ready to generate.', 'success');
+            } catch (err) {
+                if (errorEl) { errorEl.textContent = err.message || 'Could not save that key.'; errorEl.classList.remove('hidden'); }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Save key';
+            }
+        });
+
+        const STORAGE_KEY = 'creativeAdGen.history.v7';
+
+        // --- Theme Toggle Logic ---
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const iconSun = document.getElementById('iconSun');
+        const iconMoon = document.getElementById('iconMoon');
+        const themeColorMeta = document.getElementById('themeColorMeta');
+
+        function applyThemeIcons() {
+            const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+            if (isLight) {
+                iconSun.classList.add('hidden');
+                iconMoon.classList.remove('hidden');
+                if (themeColorMeta) themeColorMeta.setAttribute('content', '#fbf7f2');
+            } else {
+                iconMoon.classList.add('hidden');
+                iconSun.classList.remove('hidden');
+                if (themeColorMeta) themeColorMeta.setAttribute('content', '#000b30');
+            }
+        }
+        applyThemeIcons();
+
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('creativeAdGen.theme', newTheme);
+            applyThemeIcons();
+            if (typeof applyNavThemeIcons === 'function') applyNavThemeIcons();
+        });
+
+        // --- Core Helpers ---
+        function $(id) { return document.getElementById(id); }
+
+        function showMessage(msg, type = 'error') {
+            const notif = $('notification');
+            notif.textContent = msg;
+            notif.className = `fixed top-4 right-4 left-4 sm:left-auto p-4 rounded-xl z-[100] transition-opacity duration-300 font-medium text-center sm:text-left ${type === 'error' ? 'is-error' : 'is-success'}`;
+            notif.classList.remove('hidden');
+            setTimeout(() => notif.classList.add('hidden'), 3500);
+        }
+
+        function escapeHtml(value = '') {
+            return String(value).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+        }
+
+        function safeFilename(value = 'take') {
+            return String(value).trim().replace(/[^a-z0-9-_]+/gi, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'take';
+        }
+
+        function getCheckedRadio(name) {
+            return document.querySelector(`input[name="${name}"]:checked`)?.value || '';
+        }
+
+        function downloadTextFile(filename, content, mimeType = 'text/markdown') {
+            const blob = new Blob([content], { type: `${mimeType};charset=utf-8` });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function setLoading(isLoading, text = 'Developing the shot...') {
+            const loading = $('loadingOverlay');
+            const loadingText = $('loadingText');
+            loadingText.textContent = text;
+            loading.classList.toggle('hidden', !isLoading);
+        }
+
+        function setStepTracker(activeStep) {
+            const order = ['prepare', 'image', 'copy', 'save'];
+            const activeIndex = order.indexOf(activeStep);
+            document.querySelectorAll('#stepTracker .step-track-item').forEach((item) => {
+                const step = item.dataset.step;
+                const index = order.indexOf(step);
+                item.classList.toggle('is-active', step === activeStep);
+                item.classList.toggle('is-done', activeIndex >= 0 && index >= 0 && index < activeIndex);
+            });
+        }
+
+        function getAspectPreset() {
+            const presets = {
+                reels: { label: 'Standard - 9:16', ratio: '9:16', imageInstruction: 'vertical 9:16 composition, tall framing, strong center-safe subject placement', videoInstruction: 'vertical 9:16 social video' },
+                feed: { label: 'Square - 1:1', ratio: '1:1', imageInstruction: 'square 1:1 composition, balanced product layout, clean crop with breathing room', videoInstruction: 'square 1:1 social feed video' },
+                thumbnail: { label: 'Landscape - 16:9', ratio: '16:9', imageInstruction: 'wide 16:9 composition, bold readable silhouette, strong left-right visual hierarchy', videoInstruction: 'wide 16:9 campaign video' },
+                showcase: { label: 'Showcase - 4:3', ratio: '4:3', imageInstruction: '4:3 showcase composition, product-focused framing, professional presentation format', videoInstruction: '4:3 showcase video' },
+                carousel: { label: 'Carousel - 3:4', ratio: '3:4', imageInstruction: '3:4 carousel composition, vertical story format, scroll-friendly framing', videoInstruction: '3:4 carousel video' }
+            };
+            return presets[$('aspectPreset').value] || presets.reels;
+        }
+
+        function getCategoryNudge() {
+            const nudges = {
+                general: 'premium commercial photography with clear product identity, polished lighting, and brand-safe styling',
+                skincare: 'soft beauty lighting, clean dewy highlights, fresh bathroom or vanity styling, gentle macro texture emphasis, premium self-care mood',
+                food: 'appetizing food photography, fresh ingredients, natural highlights, crave-worthy texture, warm tabletop styling, clean edible presentation',
+                fashion: 'editorial fashion styling, flattering fabric texture, confident posing or draped product composition, boutique campaign energy',
+                tech: 'sleek high-tech lighting, crisp reflections, precision details, futuristic surfaces, clean premium gadget presentation',
+                beauty: 'glamorous beauty lighting, radiant skin emphasis, luxurious makeup textures, flattering angles, professional cosmetics presentation',
+                wellness: 'natural organic lighting, clean health-focused styling, fresh botanical elements, wellness lifestyle mood, calming color palette',
+                home: 'warm ambient home lighting, lifestyle interior styling, product in living context, cozy welcoming atmosphere, interior design aesthetic',
+                sports: 'dynamic action lighting, athletic performance emphasis, energetic styling, clean professional gym/outdoor setting, high-energy vibe',
+                accessories: 'detail-focused lighting, luxurious texture emphasis, elegant product styling, fashion accessory presentation, boutique display aesthetic'
+            };
+            return nudges[$('categoryPreset').value] || nudges.general;
+        }
+
+        function getCurrentSettings() {
+            const bgMode = getCheckedRadio('bgMode') || 'preset';
+            const bgVal = bgMode === 'upload' ? (bgData ? 'User provided custom background image' : 'Clean studio backdrop') : bgSelect.value;
+            
+            return {
+                mode: currentMode,
+                bgMode: bgMode,
+                angle: angleSelect.value,
+                background: bgVal,
+                customDetails: $('customPrompt').value.trim(),
+                includeDialogue: $('includeDialogue').checked,
+                dialogueLanguage: $('dialogueLanguage').value,
+                dialogueStyle: $('dialogueStyle').value,
+                dialogueTone: $('dialogueTone').value,
+                aspect: getAspectPreset(),
+                category: $('categoryPreset').value,
+                categoryNudge: getCategoryNudge(),
+                negativePrompt: $('negativePrompt').value.trim(),
+                variantCount: Number($('variantCount').value || 2),
+                duration: Number($('videoDuration').value || 10)
+            };
+        }
+
+        function buildImagePrompt(settings, refinement = '') {
+            const productText = productImages.length > 1 ? 'the provided products' : 'the provided product';
+            const peopleInstruction = settings.mode === 'model'
+                ? `A generic model interacts with ${productText} naturally and safely. Preserve the model's core identity from the reference image without naming any real person.`
+                : `${productText} beautifully showcased in environment, NO PEOPLE.`;
+            const refinementLine = refinement ? `User quick refine request: ${refinement}. Apply this adjustment while preserving the product and previous creative direction.` : '';
+            const negativeLine = settings.negativePrompt ? `Avoid: ${settings.negativePrompt}.` : '';
+
+            return `Hyper-realistic, 8k quality, commercial photography style. ${settings.aspect.imageInstruction}. ${peopleInstruction} Product category styling: ${settings.categoryNudge}. Angle: ${settings.angle}. Scene Background: ${settings.background}. Additional details: ${settings.customDetails || 'None'}. ${refinementLine} Sharp focus, cinematic lighting, premium feel. Preserve the product shape, colors, labels, packaging, and key visual details accurately. ${negativeLine}`;
+        }
+
+        function buildImageParts(prompt, settings) {
+            const parts = [{ text: prompt }];
+            
+            // Add custom uploaded background if selected
+            if (settings.bgMode === 'upload' && bgData) {
+                parts.push({ text: 'Reference Background Environment to use:' });
+                parts.push({ inlineData: { mimeType: bgMimeType || 'image/png', data: bgData } });
+            }
+
+            if (currentMode === 'model' && modelData) {
+                parts.push({ text: 'Reference Model identity to use:' });
+                parts.push({ inlineData: { mimeType: modelMimeType || 'image/png', data: modelData } });
+            }
+            
+            if (productImages.length > 0) {
+                parts.push({ text: 'Reference Product(s) to seamlessly integrate:' });
+                productImages.forEach((img) => {
+                    parts.push({ inlineData: { mimeType: img.mimeType || 'image/png', data: img.data } });
+                });
+            }
+            return parts;
+        }
+
+        function buildMeta(settings, imagePrompt) {
+            return {
+                angle: settings.angle,
+                background: settings.background,
+                mode: settings.mode,
+                aspectLabel: `${settings.aspect.label} · ${settings.aspect.ratio}`,
+                aspectRatio: settings.aspect.ratio,
+                category: settings.category,
+                duration: settings.duration,
+                negativePrompt: settings.negativePrompt,
+                customDetails: settings.customDetails,
+                imagePrompt
+            };
+        }
+
+        function captionLine(meta) {
+            if (!meta) return '';
+            return `${meta.aspectLabel || ''} · ${meta.angle || ''} · ${meta.background || ''}`.replace(/^ · | · $/g, '');
+        }
+
+        function requireInputs() {
+            if (!currentUser) {
+                showMessage('Please sign in with Google first.', 'error');
+                return false;
+            }
+            if (!userHasGeminiKey) {
+                openApiKeyModal();
+                showMessage('Connect your Gemini API key to generate.', 'error');
+                return false;
+            }
+            if (currentMode === 'model' && !modelData) {
+                showMessage('Please upload an Avatar image, or switch to "Product Only".', 'error');
+                return false;
+            }
+            if (productImages.length === 0) {
+                showMessage('Please upload at least one Product image.', 'error');
+                return false;
+            }
+            const bgMode = getCheckedRadio('bgMode');
+            if (bgMode === 'upload' && !bgData) {
+                showMessage('You selected "Upload Background" but didn\'t upload an image.', 'error');
+                return false;
+            }
+            return true;
+        }
+
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('.copy-btn');
+            if (!btn) return;
+            const targetId = btn.getAttribute('data-target');
+            const targetElement = $(targetId);
+            if (!targetElement) return;
+
+            let textToCopy = '';
+            if (targetElement.tagName === 'UL' || targetElement.tagName === 'OL') {
+                textToCopy = Array.from(targetElement.children).map(li => `- ${li.innerText}`).join('\n');
+            } else if (targetElement.tagName === 'TEXTAREA' || targetElement.tagName === 'INPUT') {
+                textToCopy = targetElement.value;
+            } else {
+                textToCopy = targetElement.innerText;
+            }
+
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = textToCopy;
+                textarea.style.position = 'fixed';
+                textarea.style.top = '0';
+                textarea.style.left = '0';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.focus();
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showMessage('Copied to clipboard!', 'success');
+            } catch (err) {
+                showMessage('Failed to copy.', 'error');
+            }
+        });
+
+        $('includeDialogue').addEventListener('change', (e) => {
+            const isChecked = e.target.checked;
+            const langSelect = $('dialogueLanguage');
+            const styleSelect = $('dialogueStyle');
+            const toneSelect = $('dialogueTone');
+            const extraDiv = $('extraDialogueOptions');
+
+            langSelect.disabled = !isChecked;
+            styleSelect.disabled = !isChecked;
+            toneSelect.disabled = !isChecked;
+
+            if (isChecked) {
+                langSelect.classList.remove('opacity-50', 'pointer-events-none');
+                extraDiv.classList.remove('opacity-50', 'pointer-events-none');
+            } else {
+                langSelect.classList.add('opacity-50', 'pointer-events-none');
+                extraDiv.classList.add('opacity-50', 'pointer-events-none');
+            }
+        });
+
+        $('closeHistoryDetailBtn').addEventListener('click', () => {
+            $('historyDetailModal').classList.add('hidden');
+        });
+
+        const anglesData = {
+            'Camera Perspectives': ['Eye-level Hero Shot', 'Low-angle Power Shot', 'High-angle Overview', 'Dutch Angle/Tilt', 'Wide Environmental Shot', 'Overhead Flat Lay', '360-Degree Spin View', 'Bird\'s Eye View (Drone Style)'],
+            'POVs': ['First Person View', 'Over-the-Shoulder (OTS)', 'POV Using the Product', 'POV Unboxing', 'Mirror Selfie Style', 'Looking Down'],
+            'Sitting': ['Seated Portrait', 'Seated with Product in Hand', 'Cross-legged Positioned', 'Leaning Back Relaxed', 'Sitting Forward Engaged', 'Seated Side Profile'],
+            'Hand Gestures': ['Pointing at Product', 'Holding Product Up', 'Presenting with Both Hands', 'Touching/Caressing Product', 'Thumbs Up', 'Open Palms Gesture'],
+            'Selling pose': ['Confident Stance Facing Camera', 'Walking Toward Camera', 'Leaning Against Surface', 'Dynamic Gesture Sell', 'Product Showcase Stance', 'Victory/Celebration Pose'],
+            'Close-ups': ['Close-up Product Focus', 'Extreme Macro Texture', 'Label/Logo Detail', 'Product Edge Detail', 'Hands and Product Together', 'Face and Product Together'],
+            'Product Snapshot': ['Product Straight On', 'Product 3/4 Angle', 'Product Side Profile', 'Product Top-Down View', 'Product Floating/Levitating'],
+            'Product Function': ['Product in Use Demo', 'Product Application Shot', 'Before/After Split', 'Product Interaction', 'Hands Showing Usage'],
+            'Product Aesthetic': ['Product with Styling Props', 'Product in Lifestyle Setting', 'Product Close Texture Detail', 'Product with Complementary Items', 'Product Minimalist Backdrop'],
+            'Product Usecase': ['Product in Real Environment', 'Product Solving Problem', 'Product with Satisfied User', 'Product Lifestyle Integration', 'Product Context Usage']
+        };
+
+        const backgroundsData = {
+            'Personal Room': ['Cozy Bedroom', 'Home Office Setup', 'Living Room Lounge', 'Bedroom with Natural Light', 'Minimalist Room'],
+            'University': ['Lecture Hall', 'Student Dorm Room', 'Library Study Nook', 'Campus Outdoor Area', 'University Lounge'],
+            'Nature Trip': ['Mountain Peak View', 'Forest Hiking Trail', 'Lakeside Campsite', 'Desert Landscape', 'Valley Scenic View'],
+            'Nature Scenery': ['Lush Garden', 'Botanical Plants Background', 'Zen Rock Garden', 'Tropical Vegetation', 'Moss Forest Floor'],
+            'Rugged Outdoors': ['Rocky Mountain Terrain', 'Volcanic Black Sand', 'Weathered Stone Cliffs', 'Desert Dunes', 'Rustic Outdoor Trail'],
+            'Beach': ['Sandy Beach Shoreline', 'Beach with Waves', 'Coastal Sunset', 'Poolside Area', 'Water Reflection'],
+            'Mall Amenities': ['Shopping Mall Interior', 'Modern Retail Display', 'Mall Food Court', 'Store Window Setting', 'Mall Corridor'],
+            'City walking': ['Urban Street Alleyway', 'City Sidewalk', 'Downtown Walking Path', 'Busy City Street', 'Urban Rooftop'],
+            'Public Infrastructure': ['Modern Building Exterior', 'Public Transportation Hub', 'Architectural Structure', 'Bridge or Overpass', 'Public Square']
+        };
+
+        const angleSelect = $('angleSelect');
+        const bgSelect = $('bgSelect');
+        const modeRadios = document.getElementsByName('mode');
+        const bgModeRadios = document.getElementsByName('bgMode');
+        
+        const modelUploadContainer = $('modelUploadContainer');
+        const modelPreview = $('modelPreview');
+        const bgUploadContainer = $('bgUploadContainer');
+        const bgPresetContainer = $('bgPresetContainer');
+        const bgPreview = $('bgPreview');
+        const clearProductsBtn = $('clearProductsBtn');
+        const previewContainer = $('productPreviews');
+        
+        const historySection = $('historySection');
+        const historyGrid = $('historyGrid');
+
+        function populateGroupedSelect(selectElement, dataObj) {
+            for (const [niche, items] of Object.entries(dataObj)) {
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = `── ${niche} ──`;
+                items.forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item;
+                    option.textContent = item;
+                    optgroup.appendChild(option);
+                });
+                selectElement.appendChild(optgroup);
+            }
+        }
+
+        populateGroupedSelect(angleSelect, anglesData);
+        populateGroupedSelect(bgSelect, backgroundsData);
+
+        let modelData = null;
+        let modelMimeType = null;
+        let bgData = null;
+        let bgMimeType = null;
+        let productImages = [];
+        let currentMode = 'model';
+        let currentTake = null;
+        let activeHistoryItem = null;
+        let history = [];
+
+        function loadPersistedHistory() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                history = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(history)) history = [];
+            } catch (err) {
+                console.warn('History storage unavailable, using session only.', err);
+                history = [];
+            }
+            renderHistory();
+        }
+
+        function persistHistory() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(0, 20)));
+            } catch (err) {
+                console.warn('Could not persist history.', err);
+            }
+        }
+
+        function sortHistory() {
+            history.sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || (b.createdAt || 0) - (a.createdAt || 0));
+        }
+
+        function upsertHistoryItem(item) {
+            const index = history.findIndex(h => h.id === item.id);
+            if (index >= 0) history[index] = item;
+            else history.unshift(item);
+            sortHistory();
+            persistHistory();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            historyGrid.innerHTML = '';
+            historySection.classList.toggle('hidden', history.length === 0);
+            sortHistory();
+
+            history.forEach((item) => {
+                const imgUrl = item.variants?.[item.selectedVariantIndex || 0] || item.imgUrl;
+                if (!imgUrl) return;
+
+                const card = document.createElement('div');
+                card.className = `reel-frame ${item.pinned ? 'is-pinned' : ''}`;
+                card.title = item.title || 'Campaign take';
+
+                const img = document.createElement('img');
+                img.src = imgUrl;
+                img.loading = 'lazy';
+
+                const pin = document.createElement('button');
+                pin.className = 'reel-pin';
+                pin.type = 'button';
+                pin.innerHTML = item.pinned ? '★' : '☆';
+                pin.title = item.pinned ? 'Unpin' : 'Pin favorite';
+                pin.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    item.pinned = !item.pinned;
+                    upsertHistoryItem(item);
+                });
+
+                const title = document.createElement('div');
+                title.className = 'reel-title';
+                title.textContent = item.title || 'Untitled take';
+
+                const overlay = document.createElement('div');
+                overlay.className = 'view-tag';
+                overlay.innerHTML = '<span>View assets</span>';
+
+                card.addEventListener('click', () => openHistoryModal(item.id));
+                card.appendChild(img);
+                card.appendChild(pin);
+                card.appendChild(title);
+                card.appendChild(overlay);
+                historyGrid.appendChild(card);
+            });
+        }
+
+        function openHistoryModal(itemId) {
+            const item = history.find(h => h.id === itemId);
+            if (!item) return;
+            activeHistoryItem = item;
+
+            const modal = $('historyDetailModal');
+            const imgUrl = item.variants?.[item.selectedVariantIndex || 0] || item.imgUrl;
+            $('historyModalImage').src = imgUrl;
+            $('historyModalCaption').textContent = `${item.title || 'Untitled take'} · ${captionLine(item.meta)}`;
+
+            $('historyModalDownloadBtn').onclick = () => {
+                const link = document.createElement('a');
+                link.href = imgUrl;
+                link.download = `${safeFilename(item.title || 'AI_Ad_Gen')}_${Date.now()}.png`;
+                link.click();
+            };
+
+            $('historyModalStarBtn').textContent = item.pinned ? 'Unstar / unpin' : 'Star / pin';
+            $('historyModalStarBtn').onclick = () => {
+                item.pinned = !item.pinned;
+                upsertHistoryItem(item);
+                openHistoryModal(item.id);
+            };
+
+            // Replaced native window.prompt with custom modal
+            $('historyModalRenameBtn').onclick = () => {
+                const promptModal = $('customPromptModal');
+                const promptInput = $('customPromptInput');
+                promptInput.value = item.title || 'Untitled take';
+                promptModal.classList.remove('hidden');
+                promptInput.focus();
+                
+                $('customPromptCancel').onclick = () => {
+                    promptModal.classList.add('hidden');
+                };
+
+                $('customPromptConfirm').onclick = () => {
+                    const nextName = promptInput.value;
+                    item.title = nextName.trim() || 'Untitled take';
+                    upsertHistoryItem(item);
+                    openHistoryModal(item.id);
+                    promptModal.classList.add('hidden');
+                };
+            };
+
+            $('historyModalExportBtn').onclick = () => exportTake(item);
+
+            if (item.data) {
+                $('historyModalHero').innerHTML = (item.data.hooks || []).map(t => `<li>${escapeHtml(t)}</li>`).join('');
+                $('historyModalCtas').innerHTML = (item.data.ctaButtons || []).map(t => `<li>${escapeHtml(t)}</li>`).join('');
+                const captions = item.data.postDescriptions || [];
+                $('historyModalCaptions').innerHTML = captions.map(c => `<li>${escapeHtml(c)}</li>`).join('');
+                $('historyModalHashtags').textContent = (item.data.hashtags || []).join(' ');
+                $('historyModalPrompt').value = item.data.videoPrompt || '';
+
+                $('historyModalTextContent').classList.remove('hidden');
+                $('historyModalPromptSection').classList.remove('hidden');
+                $('historyModalNoText').classList.add('hidden');
+            } else {
+                $('historyModalTextContent').classList.add('hidden');
+                $('historyModalPromptSection').classList.add('hidden');
+                $('historyModalNoText').classList.remove('hidden');
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function exportTake(item) {
+            const imgUrl = item.variants?.[item.selectedVariantIndex || 0] || item.imgUrl || '';
+            const data = item.data || {};
+            const meta = item.meta || {};
+            const hooks = (data.hooks || []).map(v => `- ${v}`).join('\n') || '- None';
+            const ctas = (data.ctaButtons || []).map(v => `- ${v}`).join('\n') || '- None';
+            const postDescriptions = (data.postDescriptions || []).map(v => `- ${v}`).join('\n') || '- None';
+            const hashtags = (data.hashtags || []).join(' ');
+            const md = `# ${item.title || 'Photo Generator Take'}
+
+![Generated image](${imgUrl})
+
+## Setup
+- Platform: ${meta.aspectLabel || ''}
+- Product category: ${meta.category || ''}
+- Camera angle: ${meta.angle || ''}
+- Background: ${meta.background || ''}
+- Duration: ${meta.duration || ''} seconds
+- Custom details: ${meta.customDetails || 'None'}
+- Negative prompt: ${meta.negativePrompt || 'None'}
+
+## Hooks
+${hooks}
+
+## Call to Action
+${ctas}
+
+## Post Description
+${postDescriptions}
+
+## Post Hashtags
+${hashtags}
+
+## Video Script
+\`\`\`
+${data.videoPrompt || ''}
+\`\`\`
+`;
+            downloadTextFile(`${safeFilename(item.title || 'photo-generator-take')}.md`, md);
+        }
+
+        function syncModeUI() {
+            const modelInput = $('modelUpload');
+            const isProductOnly = currentMode === 'product';
+            modelUploadContainer.style.opacity = isProductOnly ? '0.35' : '1';
+            modelUploadContainer.style.pointerEvents = isProductOnly ? 'none' : 'auto';
+            modelInput.disabled = isProductOnly;
+            if (isProductOnly) {
+                modelInput.value = '';
+                modelData = null;
+                modelMimeType = null;
+                modelPreview.innerHTML = '';
+            }
+        }
+
+        function syncBgModeUI() {
+            const bgMode = getCheckedRadio('bgMode');
+            if (bgMode === 'preset') {
+                bgPresetContainer.classList.remove('hidden');
+                bgUploadContainer.classList.add('hidden');
+            } else {
+                bgPresetContainer.classList.add('hidden');
+                bgUploadContainer.classList.remove('hidden');
+            }
+        }
+
+        modeRadios.forEach(radio => radio.addEventListener('change', (e) => {
+            currentMode = e.target.value;
+            syncModeUI();
+        }));
+        
+        bgModeRadios.forEach(radio => radio.addEventListener('change', () => {
+            syncBgModeUI();
+        }));
+        
+        syncModeUI();
+        syncBgModeUI();
+
+        async function fetchWithBackoff(url, options, retries = 5) {
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        const errorData = await response.json().catch(() => ({}));
+                        throw new Error(errorData.error?.message || `HTTP error! status: ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (err) {
+                    if (i === retries - 1) throw err;
+                    await new Promise(res => setTimeout(res, delays[i]));
+                }
+            }
+        }
+
+        function readFileAsImageData(file) {
+            return new Promise((resolve, reject) => {
+                if (!file.type.startsWith('image/')) {
+                    reject(new Error(`${file.name} is not an image.`));
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (r) => {
+                    const dataUrl = r.target.result;
+                    resolve({ mimeType: file.type, data: dataUrl.split(',')[1], previewUrl: dataUrl, name: file.name });
+                };
+                reader.onerror = () => reject(new Error(`Could not read ${file.name}.`));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleModelFiles(files) {
+            const file = Array.from(files || []).find(f => f.type.startsWith('image/'));
+            if (!file) return;
+            try {
+                const result = await readFileAsImageData(file);
+                modelMimeType = result.mimeType;
+                modelData = result.data;
+                modelPreview.innerHTML = '';
+
+                const img = document.createElement('img');
+                img.src = result.previewUrl;
+                img.className = 'w-12 h-12 object-cover rounded-lg shadow-sm';
+                img.style.border = '1px solid var(--ink-14)';
+
+                const label = document.createElement('span');
+                label.className = 'text-xs self-center font-medium truncate max-w-[220px]';
+                label.style.color = 'var(--teal)';
+                label.textContent = result.name || 'Avatar image selected';
+
+                modelPreview.appendChild(img);
+                modelPreview.appendChild(label);
+                showMessage('Avatar image loaded.', 'success');
+            } catch (err) {
+                showMessage(err.message, 'error');
+            }
+        }
+
+        async function handleBgFiles(files) {
+            const file = Array.from(files || []).find(f => f.type.startsWith('image/'));
+            if (!file) return;
+            try {
+                const result = await readFileAsImageData(file);
+                bgMimeType = result.mimeType;
+                bgData = result.data;
+                bgPreview.innerHTML = '';
+
+                const img = document.createElement('img');
+                img.src = result.previewUrl;
+                img.className = 'w-16 h-12 object-cover rounded-lg shadow-sm';
+                img.style.border = '1px solid var(--ink-14)';
+
+                const label = document.createElement('span');
+                label.className = 'text-xs self-center font-medium truncate max-w-[220px]';
+                label.style.color = 'var(--teal)';
+                label.textContent = result.name || 'Background image selected';
+
+                bgPreview.appendChild(img);
+                bgPreview.appendChild(label);
+                showMessage('Background image loaded.', 'success');
+            } catch (err) {
+                showMessage(err.message, 'error');
+            }
+        }
+
+        async function handleProductFiles(files) {
+            const newFiles = Array.from(files).filter(f => f.type.startsWith('image/'));
+            if (newFiles.length === 0) return;
+
+            if (productImages.length + newFiles.length > 10) {
+                showMessage(`You can only upload up to 10 images. You currently have ${productImages.length}.`, 'error');
+                return;
+            }
+
+            try {
+                const newImagesData = await Promise.all(newFiles.map(readFileAsImageData));
+                newImagesData.forEach((result) => {
+                    const img = document.createElement('img');
+                    img.src = result.previewUrl;
+                    img.className = 'w-10 h-10 sm:w-12 sm:h-12 object-cover rounded-lg shadow-sm transition-transform hover:scale-110';
+                    img.style.border = '1px solid var(--ink-14)';
+                    img.title = result.name;
+                    previewContainer.appendChild(img);
+                });
+                productImages = [...productImages, ...newImagesData.map(({ mimeType, data }) => ({ mimeType, data }))];
+                clearProductsBtn.classList.remove('hidden');
+                showMessage('Product image loaded.', 'success');
+            } catch (err) {
+                showMessage(err.message, 'error');
+            }
+        }
+
+        $('modelUpload').addEventListener('change', (e) => { handleModelFiles(e.target.files); e.target.value = ''; });
+        $('productUpload').addEventListener('change', (e) => { handleProductFiles(e.target.files); e.target.value = ''; });
+        $('bgUpload').addEventListener('change', (e) => { handleBgFiles(e.target.files); e.target.value = ''; });
+
+        function enableDropZone(zoneId, handler, inputId) {
+            const zone = $(zoneId);
+            if (!zone) return;
+            const input = inputId ? $(inputId) : zone.querySelector('input[type="file"]');
+
+            zone.addEventListener('click', (event) => {
+                if (!input || input.disabled) return;
+                if (event.target === input || event.target.closest('input[type="file"]')) return;
+                input.click();
+            });
+
+            zone.addEventListener('keydown', (event) => {
+                if (!input || input.disabled) return;
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    input.click();
+                }
+            });
+
+            ['dragenter', 'dragover'].forEach((eventName) => {
+                zone.addEventListener(eventName, (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (!input || input.disabled) return;
+                    zone.classList.add('is-dragover');
+                });
+            });
+            ['dragleave', 'drop'].forEach((eventName) => {
+                zone.addEventListener(eventName, (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    zone.classList.remove('is-dragover');
+                });
+            });
+            zone.addEventListener('drop', (event) => {
+                if (!input || input.disabled) return;
+                handler(event.dataTransfer.files);
+            });
+        }
+
+        enableDropZone('modelDropZone', handleModelFiles, 'modelUpload');
+        enableDropZone('productDropZone', handleProductFiles, 'productUpload');
+        enableDropZone('bgDropZone', handleBgFiles, 'bgUpload');
+
+        $('clearProductsBtn').addEventListener('click', () => {
+            productImages = [];
+            previewContainer.innerHTML = '';
+            clearProductsBtn.classList.add('hidden');
+        });
+
+        function hideResultsForFreshRun() {
+            $('photoFrameWrap').classList.add('hidden');
+            $('downloadBtn').classList.add('hidden');
+            $('resultControls').classList.add('hidden');
+            $('placeholderText').classList.add('hidden');
+            $('videoPromptSection').classList.add('hidden');
+            $('marketingCopySection').classList.add('hidden');
+            $('variantStrip').classList.add('hidden');
+            $('variantStrip').innerHTML = '';
+        }
+
+        async function generateOneImage(prompt, aspectRatio, settings) {
+            const imagePayload = {
+                contents: [{ role: 'user', parts: buildImageParts(prompt, settings) }],
+                generationConfig: { 
+                    responseModalities: ['IMAGE'],
+                    imageConfig: { aspectRatio: aspectRatio }
+                }
+            };
+
+            const imageDataResponse = await callGeminiProxy('gemini-3.1-flash-image-preview', imagePayload);
+
+            const generatedImage = imageDataResponse.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData;
+            if (!generatedImage) throw new Error('No image data returned from API. Please verify the prompt and try again.');
+            return `data:${generatedImage.mimeType};base64,${generatedImage.data}`;
+        }
+
+        async function generateImageVariants(prompt, count, aspectRatio, settings) {
+            const variants = [];
+            for (let i = 0; i < count; i++) {
+                $('loadingText').textContent = `Generating image option ${i + 1}/${count}...`;
+                variants.push(await generateOneImage(`${prompt}\nVariant direction: create option ${i + 1} with a distinct composition, prop placement, camera micro-angle, or lighting variation while keeping the product accurate.`, aspectRatio, settings));
+            }
+            return variants;
+        }
+
+        function renderVariantStrip(variants, selectedIndex = 0) {
+            const strip = $('variantStrip');
+            strip.innerHTML = '';
+            if (!variants || variants.length <= 1) {
+                strip.classList.add('hidden');
+                return;
+            }
+            variants.forEach((url, index) => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = `variant-card ${index === selectedIndex ? 'is-selected' : ''}`;
+                card.innerHTML = `<img src="${url}" alt="Image option ${index + 1}"><span>Option ${index + 1}</span>`;
+                card.addEventListener('click', () => selectVariant(index));
+                strip.appendChild(card);
+            });
+            strip.classList.remove('hidden');
+        }
+
+        function selectVariant(index) {
+            if (!currentTake?.variants?.[index]) return;
+            currentTake.selectedVariantIndex = index;
+            currentTake.imgUrl = currentTake.variants[index];
+            $('resultImage').src = currentTake.imgUrl;
+            $('resultCaption').textContent = captionLine(currentTake.meta);
+            renderVariantStrip(currentTake.variants, index);
+            upsertHistoryItem(currentTake);
+        }
+
+        function renderCurrentImage(take) {
+            const selectedIndex = take.selectedVariantIndex || 0;
+            const url = take.variants?.[selectedIndex] || take.imgUrl;
+            $('resultImage').src = url;
+            $('resultCaption').textContent = captionLine(take.meta);
+            $('photoFrameWrap').classList.remove('hidden');
+            $('downloadBtn').classList.remove('hidden');
+            $('resultControls').classList.remove('hidden');
+            renderVariantStrip(take.variants || [url], selectedIndex);
+            $('downloadBtn').onclick = () => {
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `${safeFilename(take.title || 'AI_Ad_Gen')}_${Date.now()}.png`;
+                link.click();
+            };
+        }
+
+        function normalizeTextData(data, combinedPrompt = '') {
+            const postDescriptions = data.postDescriptions || data.seoCaptions || data.shortCaptions || [];
+            const hooks = data.hooks || data.heroTexts || [];
+            return {
+                videoPrompt: combinedPrompt || data.videoPrompt || '',
+                postDescriptions: postDescriptions,
+                seoCaptions: postDescriptions,
+                shortCaptions: postDescriptions,
+                storyCaptions: postDescriptions,
+                hashtags: data.hashtags || [],
+                heroTexts: hooks,
+                hooks: hooks,
+                ctaButtons: data.ctaButtons || data.ctas || [],
+                dialogue: data.dialogue || ''
+            };
+        }
+
+        function composeVideoPrompt(data, settings) {
+            const prefix = `Hyper realistic, 8k quality, ${settings.aspect.videoInstruction}.\nCinematic ${settings.duration}-second video. Showcase the uses, quality, and texture of the product. Product category styling: ${settings.categoryNudge}.`;
+            const suffix = settings.includeDialogue
+                ? `Preserve every detail of the product with 100% accuracy. No modifications.\n\nNegative prompt: edit, change, redesign, new colors, different shape, text overlay, caption, watermark, artifacts, jpeg artifacts, blurry, cropped, extra items${settings.negativePrompt ? ', ' + settings.negativePrompt : ''}`
+                : `Preserve every detail of the product with 100% accuracy. No modifications. No script.\n\nNegative prompt: edit, change, redesign, new colors, different shape, text overlay, caption, watermark, artifacts, jpeg artifacts, blurry, cropped, extra items${settings.negativePrompt ? ', ' + settings.negativePrompt : ''}`;
+
+            let combinedPrompt = `${prefix}\n\n${String(data.videoPrompt || '').trim()}`;
+            if (settings.includeDialogue && data.dialogue) {
+                combinedPrompt += `\n\n=== SUGGESTED VOICEOVER SCRIPT ===\n${String(data.dialogue).trim()}\n==================================`;
+            }
+            combinedPrompt += `\n\n${suffix}`;
+            return combinedPrompt;
+        }
+
+        async function generateCopyData(settings) {
+            const textTaskPrompt = `Carefully analyze the attached product image(s) and the following setup to generate highly specific, conversion-focused marketing assets tailored to THIS exact product. Do not produce generic or template-sounding copy — reference the product's actual shape, color, category, and use case wherever relevant.
+
+Setup context:
+- Camera Angle: ${settings.angle}
+- Background Scene: ${settings.background}
+- Custom Details: ${settings.customDetails || 'None'}
+- Mode: ${settings.mode === 'model' ? 'A generic model is demonstrating and interacting with the product.' : 'The product is being showcased dynamically without a person.'}
+- Platform / aspect: ${settings.aspect.label}, ${settings.aspect.ratio}
+- Product category: ${settings.category}
+- Product styling direction: ${settings.categoryNudge}
+- Video duration: ${settings.duration} seconds
+- Negative prompt / avoid list: ${settings.negativePrompt || 'None'}
+
+Please provide exactly:
+
+1. A highly detailed, cinematic UGC-style video prompt, broken into 2-second scene blocks totaling exactly ${settings.duration} seconds. YOU MUST follow this EXACT scene template and formatting for every block — do not deviate from the structure, field order, or labels:
+
+Scene [N] — [MM:SS–MM:SS] [Beat Label]
+Avatar: Visible | Not visible
+Product: Visible | Not visible
+Camera: [static/push-in/zoom/etc, framing]
+Action: [what the creator or product is doing]
+Positioning: [frame placement]
+VFX: [on-screen graphic/motion effects for this beat]
+Audio: [ambient/clean/etc audio note]
+
+Structure the beats in this order, expanding or compressing as needed to fill ${settings.duration} seconds while keeping each scene close to 2 seconds:
+- Hook (0:00 start) — Avatar visible, Product not visible. Pattern-interrupt opener that stops the scroll.
+- Problem Introduction — Avatar visible, Product not visible. Relatable pain point the product solves.
+- Product Introduction — Avatar visible, Product visible. First confident reveal of the product.
+- Benefit Demonstration — Avatar visible, Product visible. Show the core value in action. If total duration exceeds 10 seconds, add ADDITIONAL Benefit Demonstration or Social Proof / Testimonial beats here (still Avatar + Product visible) to fill the extra time, each following the same field structure.
+- Call To Action (ending on the final 2-second block) — Avatar visible, Product visible. Confident close with a clear CTA gesture and urgency cue.
+
+Content rules for the video prompt (CRITICAL — apply to every scene):
+- NEVER use names of real people, celebrities, public figures, or copyrighted characters/IPs. Use only generic terms like "the creator" or "a model."
+- Strictly avoid violence, explicit content, hate speech, or dangerous acts. Everything must be safe for work.
+- Do not request specific on-screen text rendering inside the video itself beyond short VFX callouts (e.g., "CTA text animation") — never full sentences or paragraphs of rendered text.
+- Avoid complex physics, impossible morphing, or abstract concepts. Keep all physical actions grounded, clear, and achievable by Veo/Gemini Omni video generation.
+- Do not include camera-spec or resolution boilerplate (e.g., "4K," "9:16") inside the scene text — that is handled separately.
+- Every scene must explicitly fill in all six fields (Avatar, Product, Camera, Action, Positioning, VFX, Audio) — never omit or merge them.
+
+2. 5 medium-length post descriptions optimized for social feeds (TikTok, Instagram, Facebook). Each should follow a problem → solution structure: identify a relatable pain point, then show how this product solves it. Vary the tone and angle across the 5 (testimonial, educational, social-proof, curiosity, urgency).
+
+3. 5 highly relevant, currently trending hashtags (include the # symbol), based strictly on the product type and aesthetic visible in the images — no generic filler tags like #love or #instagood unless genuinely relevant.
+
+4. 5 short, punchy hook options for visual text overlays that directly speak to this specific product's value proposition — under 8 words each, scroll-stopping, pattern-interrupt style, no clichés.
+
+5. 5 call-to-action button suggestions paired with the matching hook, formatted exactly as "Hook — CTA".
+
+7. ${settings.includeDialogue ? `A short, engaging spoken dialogue/voiceover script that matches the Hook → Problem → Product → Benefit → CTA structure of the video prompt above, so the words land on the correct beat. Language format: ${settings.dialogueLanguage}. Ad Style/Format: ${settings.dialogueStyle}. Tone & Vibe: ${settings.dialogueTone}. Compliance: MUST strictly follow TikTok Creator Center rules and standards. Avoid prohibited words, avoid exaggerated medical or financial claims, and ensure a safe, authentic tone. Make it sound natural, conversational, and highly converting. NEVER use prominent people's names.` : 'No dialogue requested. Leave the dialogue field empty.'}`;
+
+            const textParts = [{ text: textTaskPrompt }];
+            productImages.forEach((img) => {
+                textParts.push({ inlineData: { mimeType: img.mimeType || 'image/png', data: img.data } });
+            });
+
+            const textPayload = {
+                contents: [{ role: 'user', parts: textParts }],
+                systemInstruction: { parts: [{ text: 'You are an expert direct-response marketing copywriter and cinematic UGC video prompt engineer for Google Omni Script, specializing in short-form social ads (TikTok/Reels/Shorts). You analyze product images precisely and write copy and video prompts that are specific to the actual product shown — never generic filler. CRITICAL VIDEO PROMPT RULES: 1. Content Policy: ZERO tolerance for real people\'s names, celebrities, public figures, PII, or copyrighted IP. Everything must be entirely safe for work. 2. Structure: Every video prompt MUST be broken into 2-second scene blocks using the exact fields Avatar, Product, Camera, Action, Positioning, VFX, and Audio, following a Hook → Problem → Product Reveal → Benefit Demonstration → CTA narrative arc, scaled to fit the requested duration. 3. Feasibility: Avoid requesting rendered on-screen paragraphs, complex physics, or impossible morphing — keep every action physically grounded and achievable by an AI video model. 4. Consistency: Keep camera movements logical and non-conflicting between adjacent scenes. You strictly adhere to TikTok Community Guidelines and Creator Center standards for all marketing copy and any voiceover scripts.' }] },
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    responseSchema: {
+                        type: 'OBJECT',
+                        properties: {
+                            videoPrompt: { type: 'STRING' },
+                            postDescriptions: { type: 'ARRAY', items: { type: 'STRING' } },
+                            hashtags: { type: 'ARRAY', items: { type: 'STRING' } },
+                            hooks: { type: 'ARRAY', items: { type: 'STRING' } },
+                            ctaButtons: { type: 'ARRAY', items: { type: 'STRING' } },
+                            dialogue: { type: 'STRING' }
+                        },
+                        required: ['videoPrompt', 'postDescriptions', 'hashtags', 'hooks', 'ctaButtons']
+                    }
+                }
+            };
+
+            const textDataResponse = await callGeminiProxy('gemini-3-flash-preview', textPayload);
+
+            const generatedTextStr = textDataResponse.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!generatedTextStr) throw new Error('Failed to generate marketing data. Please try again.');
+            const parsed = JSON.parse(generatedTextStr);
+            return normalizeTextData(parsed, composeVideoPrompt(parsed, settings));
+        }
+
+        function renderCopy(data) {
+            if (!data) return;
+            $('heroTextsList').innerHTML = (data.hooks || []).map(t => `<li>${escapeHtml(t)}</li>`).join('');
+            $('ctaButtonsList').innerHTML = (data.ctaButtons || []).map(t => `<li>${escapeHtml(t)}</li>`).join('');
+            $('seoCaptionsList').innerHTML = (data.postDescriptions || []).map(c => `<li>${escapeHtml(c)}</li>`).join('');
+            $('hashtagsText').textContent = (data.hashtags || []).join(' ');
+            $('videoPromptOutput').value = data.videoPrompt || '';
+            $('marketingCopySection').classList.remove('hidden');
+            $('videoPromptSection').classList.remove('hidden');
+        }
+
+        async function runFullGeneration() {
+            if (!requireInputs()) return;
+            hideResultsForFreshRun();
+            setLoading(true, 'Preparing the inputs...');
+            setStepTracker('prepare');
+
+            try {
+                const settings = getCurrentSettings();
+                const imagePrompt = buildImagePrompt(settings);
+                const meta = buildMeta(settings, imagePrompt);
+                const take = {
+                    id: `take_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+                    createdAt: Date.now(),
+                    title: `${settings.category === 'general' ? 'Campaign' : settings.category.charAt(0).toUpperCase() + settings.category.slice(1)} · ${settings.aspect.label}`,
+                    pinned: false,
+                    variants: [],
+                    selectedVariantIndex: 0,
+                    imgUrl: '',
+                    meta,
+                    data: null
+                };
+                currentTake = take;
+
+                setStepTracker('image');
+                take.variants = await generateImageVariants(imagePrompt, settings.variantCount, settings.aspect.ratio, settings);
+                take.imgUrl = take.variants[0];
+                renderCurrentImage(take);
+                upsertHistoryItem(take);
+
+                setStepTracker('copy');
+                $('loadingText').textContent = 'Writing campaign copy...';
+                take.data = await generateCopyData(settings);
+                renderCopy(take.data);
+
+                setStepTracker('save');
+                $('loadingText').textContent = 'Saving to the reel...';
+                upsertHistoryItem(take);
+                showMessage('Assets generated successfully!', 'success');
+            } catch (err) {
+                console.error(err);
+                showMessage(err.message || 'Failed to generate assets.', 'error');
+                $('placeholderText').classList.remove('hidden');
+            } finally {
+                setLoading(false);
+                setStepTracker(null);
+            }
+        }
+
+        async function regenerateImageOnly(refinement = '') {
+            if (!requireInputs()) return;
+            setLoading(true, refinement ? 'Applying quick refine...' : 'Regenerating image only...');
+            setStepTracker('image');
+            try {
+                const settings = getCurrentSettings();
+                const imagePrompt = buildImagePrompt(settings, refinement);
+                const meta = buildMeta(settings, imagePrompt);
+                const count = refinement ? 1 : settings.variantCount;
+                
+                const variants = await generateImageVariants(imagePrompt, count, settings.aspect.ratio, settings);
+                
+                if (!currentTake) {
+                    currentTake = {
+                        id: `take_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+                        createdAt: Date.now(),
+                        title: `${settings.category === 'general' ? 'Campaign' : settings.category.charAt(0).toUpperCase() + settings.category.slice(1)} · ${settings.aspect.label}`,
+                        pinned: false,
+                        variants: [],
+                        selectedVariantIndex: 0,
+                        imgUrl: '',
+                        meta,
+                        data: null
+                    };
+                }
+                currentTake.meta = meta;
+                currentTake.variants = refinement ? [variants[0], ...(currentTake.variants || [])] : variants;
+                currentTake.selectedVariantIndex = 0;
+                currentTake.imgUrl = currentTake.variants[0];
+                renderCurrentImage(currentTake);
+                upsertHistoryItem(currentTake);
+                showMessage(refinement ? 'Refined image added as option 1.' : 'Image regenerated. Copy was kept.', 'success');
+            } catch (err) {
+                console.error(err);
+                showMessage(err.message || 'Failed to regenerate image.', 'error');
+            } finally {
+                setLoading(false);
+                setStepTracker(null);
+            }
+        }
+
+        async function regenerateCopyOnly() {
+            if (!requireInputs()) return;
+            setLoading(true, 'Regenerating copy only...');
+            setStepTracker('copy');
+            try {
+                const settings = getCurrentSettings();
+                const newData = await generateCopyData(settings);
+                if (!currentTake) {
+                    currentTake = {
+                        id: `take_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+                        createdAt: Date.now(),
+                        title: `${settings.category === 'general' ? 'Campaign' : settings.category.charAt(0).toUpperCase() + settings.category.slice(1)} · ${settings.aspect.label}`,
+                        pinned: false,
+                        variants: [],
+                        selectedVariantIndex: 0,
+                        imgUrl: '',
+                        meta: buildMeta(settings, buildImagePrompt(settings)),
+                        data: null
+                    };
+                }
+                currentTake.data = newData;
+                currentTake.meta = { ...(currentTake.meta || {}), ...buildMeta(settings, currentTake.meta?.imagePrompt || buildImagePrompt(settings)) };
+                renderCopy(newData);
+                upsertHistoryItem(currentTake);
+                showMessage('Copy regenerated. Image was kept.', 'success');
+            } catch (err) {
+                console.error(err);
+                showMessage(err.message || 'Failed to regenerate copy.', 'error');
+            } finally {
+                setLoading(false);
+                setStepTracker(null);
+            }
+        }
+
+        $('generateBtn').addEventListener('click', runFullGeneration);
+        $('regenImageBtn').addEventListener('click', () => regenerateImageOnly());
+        $('regenCopyBtn').addEventListener('click', regenerateCopyOnly);
+        $('quickRefineBtn').addEventListener('click', () => {
+            const refinement = $('quickRefineInput').value.trim();
+            if (!refinement) {
+                showMessage('Type a quick refine note first.', 'error');
+                return;
+            }
+            regenerateImageOnly(refinement);
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+                event.preventDefault();
+                if ($('loadingOverlay').classList.contains('hidden')) runFullGeneration();
+            }
+        });
+
+        loadPersistedHistory();
+
+        function scrollToApp() {
+            const app = $('mainContent');
+            if (app) app.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        const enterAppBtn = $('enterAppBtn');
+        if (enterAppBtn) enterAppBtn.addEventListener('click', () => {
+            window.open('https://t.me/meimeidigital', '_blank', 'noopener,noreferrer');
+        });
+
+        // --- Randomized "users online" counter with live beeping dot ---
+        (function initUsersOnline() {
+            const numEl = $('usersOnlineNum');
+            if (!numEl) return;
+            function randomizeUsersOnline() {
+                const count = Math.floor(Math.random() * (1200 - 200 + 1)) + 200;
+                numEl.textContent = count.toLocaleString();
+            }
+            randomizeUsersOnline();
+            setInterval(randomizeUsersOnline, 20000);
+        })();
+
+        // --- Nav theme toggle (mirrors the app's theme toggle) ---
+        const navThemeToggleBtn = $('navThemeToggle');
+        const navIconSun = $('navIconSun');
+        const navIconMoon = $('navIconMoon');
+        function applyNavThemeIcons() {
+            const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+            if (!navIconSun || !navIconMoon) return;
+            if (isLight) { navIconSun.classList.add('hidden'); navIconMoon.classList.remove('hidden'); }
+            else { navIconMoon.classList.add('hidden'); navIconSun.classList.remove('hidden'); }
+        }
+        applyNavThemeIcons();
+        if (navThemeToggleBtn) {
+            navThemeToggleBtn.addEventListener('click', () => {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('creativeAdGen.theme', newTheme);
+                applyThemeIcons();
+                applyNavThemeIcons();
+            });
+        }
+    </script>
+</body>
+</html>
